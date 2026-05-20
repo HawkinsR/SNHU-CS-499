@@ -19,7 +19,7 @@ services:
   grazioso-api:
     image: gs-api:latest
     build:
-      context: ./GraziosoSalvare
+      context: ./GraziosoSalvare-API
       dockerfile: Dockerfile
     container_name: grazioso-api
     ports:
@@ -29,6 +29,17 @@ services:
     depends_on:
       grazioso-db:
         condition: service_healthy
+
+  grazioso-ui:
+    image: gs-ui:latest
+    build:
+      context: ./GraziosoSalvare-UI
+      dockerfile: Dockerfile
+    container_name: grazioso-ui
+    ports:
+      - "3000:80"
+    depends_on:
+      - grazioso-api
 
 volumes:
   postgres_data:
