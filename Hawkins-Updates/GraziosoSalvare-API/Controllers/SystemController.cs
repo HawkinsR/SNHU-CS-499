@@ -18,6 +18,7 @@ namespace GraziosoSalvare.Controllers
         
         [HttpGet]
         [Route("")]
+        [Route("api/smoke")]
         public IActionResult GetRoot()
         {
             _logger.LogInformation("GetRoot");
@@ -46,7 +47,7 @@ namespace GraziosoSalvare.Controllers
                         Timestamp = DateTime.UtcNow
                     });
                 }
-                _logger.LogInformation("Database connection failed");
+                _logger.LogError("Database connection failed");
                 return StatusCode(503, new
                 {
                     Status = "Unhealthy",
@@ -57,7 +58,7 @@ namespace GraziosoSalvare.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Health check failed");
-                return StatusCode(503, new
+                return StatusCode(500, new
                 {
                     Status = "Unhealthy",
                     Error = ex.Message,

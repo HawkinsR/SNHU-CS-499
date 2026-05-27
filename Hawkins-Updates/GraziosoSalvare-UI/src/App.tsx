@@ -101,7 +101,7 @@ function App() {
                 <div className="flex justify-between items-center px-6 py-4 border-b border-white/5 bg-white/[0.02]">
                   <h3 className="m-0 text-sm font-semibold text-slate-200">Raw API JSON Response</h3>
                   <span className="font-mono text-xs bg-white/5 px-2.5 py-1 rounded-md text-slate-400">
-                    {activeQuery === 'root' && '/'}
+                    {activeQuery === 'root' && '/api/smoke'}
                     {activeQuery === 'health' && '/health'}
                     {activeQuery === 'animals' && '/api/Animal/animals'}
                   </span>

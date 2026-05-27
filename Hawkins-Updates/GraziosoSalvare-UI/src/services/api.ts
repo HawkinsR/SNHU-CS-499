@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const API_BASE_URL = '';
 
 export interface Animal {
   id: number;
@@ -28,7 +28,7 @@ export interface RootCheckResponse {
 
 export const apiService = {
   async getRoot(): Promise<RootCheckResponse> {
-    const response = await fetch(`${API_BASE_URL}/`);
+    const response = await fetch(`${API_BASE_URL}/api/smoke`);
     if (!response.ok) {
       throw new Error(`Root smoke check failed: ${response.status} ${response.statusText}`);
     }
