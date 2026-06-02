@@ -21,7 +21,14 @@ namespace GraziosoSalvare.Controllers
 
         [HttpGet]
         [Route("animals")]
-        public IActionResult GetAnimals([FromQuery] int page = 1, [FromQuery] int pageSize = 100)
+        public IActionResult GetAnimals(
+            [FromQuery] int page = 1, 
+            [FromQuery] int pageSize = 100,
+            [FromQuery] string[]? animalType = null,
+            [FromQuery] string[]? sexUponOutcome = null,
+            [FromQuery] string[]? outcomeType = null,
+            [FromQuery] double? minAge = null,
+            [FromQuery] double? maxAge = null)
         {
             _logger.LogInformation($"GetAnimals called with page={page}, pageSize={pageSize}");
             if (page < 1) page = 1;
@@ -31,6 +38,31 @@ namespace GraziosoSalvare.Controllers
             try
             {
                 var query = _context.Animals.AsQueryable();
+
+                if (animalType != null && animalType.Length > 0)
+                {
+                    query = query.Where(a => animalType.Contains(a.AnimalType));
+                }
+                
+                if (sexUponOutcome != null && sexUponOutcome.Length > 0)
+                {
+                    query = query.Where(a => sexUponOutcome.Contains(a.SexUponOutcome));
+                }
+
+                if (outcomeType != null && outcomeType.Length > 0)
+                {
+                    query = query.Where(a => outcomeType.Contains(a.OutcomeType));
+                }
+
+                if (minAge.HasValue)
+                {
+                    query = query.Where(a => a.AgeUponOutcomeInWeeks >= minAge.Value);
+                }
+
+                if (maxAge.HasValue)
+                {
+                    query = query.Where(a => a.AgeUponOutcomeInWeeks <= maxAge.Value);
+                }
                 
                 int totalCount = query.Count();
                 int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
@@ -125,6 +157,33 @@ namespace GraziosoSalvare.Controllers
             {
                 _logger.LogError(ex, $"Failed to process rescue filter query for: {rescueType}");
                 return StatusCode(500, new { Error = "Filter Execution Error", Message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        [Route("filter-options")]
+        public IActionResult GetFilterOptions()
+        {
+            _logger.LogInformation("Retrieving available filter options from the database.");
+            try
+            {
+                var animalTypes = _context.Animals.Where(a => a.AnimalType != null).Select(a => a.AnimalType).Distinct().OrderBy(a => a).ToList();
+                var sexes = _context.Animals.Where(a => a.SexUponOutcome != null).Select(a => a.SexUponOutcome).Distinct().OrderBy(s => s).ToList();
+                var outcomes = _context.Animals.Where(a => a.OutcomeType != null).Select(a => a.OutcomeType).Distinct().OrderBy(o => o).ToList();
+                var maxAgeInWeeks = _context.Animals.Any() ? _context.Animals.Max(a => a.AgeUponOutcomeInWeeks) : 1000;
+
+                return Ok(new
+                {
+                    AnimalTypes = animalTypes,
+                    Sexes = sexes,
+                    Outcomes = outcomes,
+                    MaxAgeInWeeks = maxAgeInWeeks
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve filter options.");
+                return StatusCode(500, new { Error = "Database Error", Message = ex.Message });
             }
         }
 
